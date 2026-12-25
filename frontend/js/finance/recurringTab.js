@@ -26,7 +26,7 @@ export async function renderRecurringTab(container, ctx) {
             </div>
             <div class="form-group">
               <label class="form-label" for="recAmount">Amount</label>
-              <input class="input" type="number" step="0.01" min="0.01" id="recAmount" value="${item ? item.amount : ''}" required />
+              <input class="input" type="number" inputmode="decimal" step="0.01" min="0.01" id="recAmount" value="${item ? item.amount : ''}" required />
             </div>
           </div>
 
@@ -126,7 +126,7 @@ export async function renderRecurringTab(container, ctx) {
           ? `<div class="empty-state"><h4>No recurring schedules</h4><p>Automate monthly salary, rent, subscriptions, bills, or investments.</p></div>`
           : `
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table responsive-table">
               <thead>
                 <tr>
                   <th>Description</th>
@@ -143,20 +143,20 @@ export async function renderRecurringTab(container, ctx) {
                   .map(
                     (s) => `
                     <tr>
-                      <td>
+                      <td data-label="Schedule" class="cell-primary">
                         <div style="font-weight:500;">${escapeHtml(s.description)}</div>
                         <div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(s.paymentMethod)} · Start ${formatDate(s.startDate)}${s.endDate ? ` → End ${formatDate(s.endDate)}` : ''}</div>
                       </td>
-                      <td><span class="badge badge-muted">${escapeHtml(s.category)}</span></td>
-                      <td style="text-transform:capitalize;">${escapeHtml(s.frequency)}</td>
-                      <td style="font-weight:600;" class="${s.type === 'income' ? 'text-income' : 'text-expense'}">
+                      <td data-label="Category"><span class="badge badge-muted">${escapeHtml(s.category)}</span></td>
+                      <td data-label="Frequency" style="text-transform:capitalize;">${escapeHtml(s.frequency)}</td>
+                      <td data-label="Amount" class="cell-amount ${s.type === 'income' ? 'text-income' : 'text-expense'}" style="font-weight:600;">
                         ${s.type === 'income' ? '+' : '-'}${formatCurrency(s.amount, currency)}
                       </td>
-                      <td>${formatDate(s.nextExecutionDate)}</td>
-                      <td>
+                      <td data-label="Next Run">${formatDate(s.nextExecutionDate)}</td>
+                      <td data-label="Status">
                         <span class="badge ${s.enabled ? 'badge-success' : 'badge-muted'}">${s.enabled ? 'Active' : 'Paused'}</span>
                       </td>
-                      <td style="text-align:right;white-space:nowrap;">
+                      <td data-label="Actions" class="cell-actions">
                         <button class="btn btn-secondary btn-sm" data-toggle-rec="${s._id}">${s.enabled ? 'Pause' : 'Enable'}</button>
                         <button class="btn btn-ghost btn-sm" data-edit-rec="${s._id}">Edit</button>
                         <button class="btn btn-danger btn-sm" data-del-rec="${s._id}">Delete</button>
