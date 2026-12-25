@@ -19,6 +19,7 @@ export function toast(message, type = 'info') {
 export function openModal({ title, bodyHtml, footerHtml = '', onMount }) {
   modalRoot.innerHTML = `
     <div class="modal-panel">
+      <div class="modal-handle mobile-only" aria-hidden="true"></div>
       <div class="modal-header">
         <h3 class="card-title">${title}</h3>
         <button class="icon-btn" id="modalCloseBtn" aria-label="Close">✕</button>
@@ -28,12 +29,20 @@ export function openModal({ title, bodyHtml, footerHtml = '', onMount }) {
     </div>
   `;
   modalRoot.classList.remove('hidden');
+  document.body.classList.add('modal-open');
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') close();
+  };
 
   const close = () => {
     modalRoot.classList.add('hidden');
     modalRoot.innerHTML = '';
+    document.body.classList.remove('modal-open');
+    window.removeEventListener('keydown', onKeyDown);
   };
 
+  window.addEventListener('keydown', onKeyDown);
   modalRoot.querySelector('#modalCloseBtn')?.addEventListener('click', close);
   modalRoot.onclick = (e) => {
     if (e.target === modalRoot) close();
