@@ -10,16 +10,17 @@ import { renderInsightsTab } from './insightsTab.js';
 import { renderSettingsTab } from './settingsTab.js';
 
 const NAV_ITEMS = [
-  { id: 'overview', label: 'Overview', icon: '◈', subtitle: 'Balances, cashflow summary, budgets, and goals at a glance.' },
-  { id: 'transactions', label: 'Transactions', icon: '⇄', subtitle: 'Search, filter, sort, and manage all income and expenses.' },
-  { id: 'budgets', label: 'Budgets', icon: '◫', subtitle: 'Monthly overall and category spending limits with live alerts.' },
-  { id: 'analytics', label: 'Analytics', icon: '◔', subtitle: 'Interactive income, expense, savings, and budget charts.' },
-  { id: 'goals', label: 'Savings Goals', icon: '◎', subtitle: 'Track progress toward your savings milestones.' },
-  { id: 'recurring', label: 'Recurring', icon: '↻', subtitle: 'Automated weekly, monthly, and yearly schedules.' },
-  { id: 'insights', label: 'Insights', icon: '✦', subtitle: 'Rule-based financial intelligence from your real transactions.' },
-  { id: 'settings', label: 'Settings & Export', icon: '⚙', subtitle: 'Categories, currency preferences, CSV/JSON export, and import.' },
+  { id: 'overview', label: 'Overview', shortLabel: 'Home', icon: '◈', subtitle: 'Balances, cashflow summary, budgets, and goals at a glance.' },
+  { id: 'transactions', label: 'Transactions', shortLabel: 'Activity', icon: '⇄', subtitle: 'Search, filter, sort, and manage all income and expenses.' },
+  { id: 'budgets', label: 'Budgets', shortLabel: 'Budgets', icon: '◫', subtitle: 'Monthly overall and category spending limits with live alerts.' },
+  { id: 'analytics', label: 'Analytics', shortLabel: 'Charts', icon: '◔', subtitle: 'Interactive income, expense, savings, and budget charts.' },
+  { id: 'goals', label: 'Savings Goals', shortLabel: 'Goals', icon: '◎', subtitle: 'Track progress toward your savings milestones.' },
+  { id: 'recurring', label: 'Recurring', shortLabel: 'Recurring', icon: '↻', subtitle: 'Automated weekly, monthly, and yearly schedules.' },
+  { id: 'insights', label: 'Insights', shortLabel: 'Insights', icon: '✦', subtitle: 'Rule-based financial intelligence from your real transactions.' },
+  { id: 'settings', label: 'Settings & Export', shortLabel: 'Settings', icon: '⚙', subtitle: 'Categories, currency preferences, CSV/JSON export, and import.' },
 ];
 
+const BOTTOM_NAV_IDS = ['overview', 'transactions', 'budgets', 'analytics'];
 const VALID_TAB_IDS = new Set(NAV_ITEMS.map((item) => item.id));
 
 function getInitialTabFromHash() {
@@ -66,6 +67,7 @@ async function handleLogout() {
     await financeApi.post('/auth/logout', {});
   } catch (_ignore) {}
   clearAccessToken();
+  document.body.classList.remove('drawer-open');
   financeState.user = null;
   financeState.categories = [];
   activeHelpers.toast('Signed out successfully.', 'info');
@@ -74,6 +76,7 @@ async function handleLogout() {
 
 function renderAuthScreen() {
   if (!activeContainer) return;
+  document.body.classList.remove('drawer-open');
   renderAuthView(activeContainer, {
     toast: activeHelpers.toast,
     onAuthenticated: async (user) => {
@@ -82,6 +85,19 @@ function renderAuthScreen() {
       renderStandaloneShell();
     },
   });
+}
+
+function syncNavActiveState() {
+  if (!activeContainer) return;
+  activeContainer.querySelectorAll('[data-fin-nav]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.finNav === financeState.activeTab);
+  });
+
+  const isMoreTab = !BOTTOM_NAV_IDS.includes(financeState.activeTab);
+  activeContainer.querySelectorAll('[data-bottom-nav]').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.bottomNav === financeState.activeTab);
+  });
+  activeContainer.querySelector('#bottomMoreBtn')?.classList.toggle('active', isMoreTab);
 }
 
 async function renderActiveTab() {
@@ -94,9 +110,7 @@ async function renderActiveTab() {
   if (pageTitleEl) pageTitleEl.textContent = currentNav.label;
   if (pageSubEl) pageSubEl.textContent = currentNav.subtitle;
 
-  activeContainer.querySelectorAll('[data-fin-nav]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.finNav === financeState.activeTab);
-  });
+  syncNavActiveState();
 
   const ctx = {
     state: financeState,
@@ -109,6 +123,7 @@ async function renderActiveTab() {
       if (window.location.hash !== `#${tabId}`) {
         window.history.replaceState(null, '', `#${tabId}`);
       }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       renderActiveTab();
     },
     setPeriod: (patch) => {
@@ -178,11 +193,13 @@ function renderStandaloneShell() {
     .slice(0, 2)
     .toUpperCase();
 
+  const bottomItems = BOTTOM_NAV_IDS.map((id) => NAV_ITEMS.find((n) => n.id === id)).filter(Boolean);
+
   activeContainer.innerHTML = `
     <div class="lifeos-shell">
-      <!-- Mobile Header -->
+      <!-- Mobile Sticky Top Header -->
       <header class="mobile-header">
-        <button id="mobileMenuBtn" class="icon-btn" aria-label="Toggle navigation">☰</button>
+        <button id="mobileMenuBtn" class="icon-btn" aria-label="Open menu">☰</button>
         <div class="brand-inline">
           <span class="brand-dot"></span>
           <span>FinVault</span>
@@ -190,7 +207,7 @@ function renderStandaloneShell() {
         <button id="mobileQuickAddBtn" class="btn btn-primary btn-sm">+ Add</button>
       </header>
 
-      <!-- Standalone Finance Sidebar -->
+      <!-- Desktop Sidebar / Mobile Slide-Over Drawer -->
       <aside id="finSidebar" class="sidebar" aria-label="Finance Navigation">
         <div class="sidebar-header">
           <div class="brand">
@@ -200,7 +217,7 @@ function renderStandaloneShell() {
               <div class="brand-sub">Personal Finance</div>
             </div>
           </div>
-          <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close sidebar">✕</button>
+          <button id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close menu">✕</button>
         </div>
 
         <div class="sidebar-cta-wrap">
@@ -238,28 +255,50 @@ function renderStandaloneShell() {
             <h1 class="page-title" id="activeSectionTitle">Overview</h1>
             <p class="page-subtitle" id="activeSectionSubtitle"></p>
           </div>
-          <div style="display:flex;align-items:center;gap:10px;">
+          <div class="desktop-only" style="display:flex;align-items:center;gap:10px;">
             <button class="btn btn-primary btn-sm" id="topbarQuickAddBtn">+ Add Transaction</button>
           </div>
         </div>
 
         <div id="financeTabViewport"></div>
       </main>
+
+      <!-- Mobile Bottom Navigation Bar -->
+      <nav class="mobile-bottom-nav" aria-label="Quick Mobile Navigation">
+        ${bottomItems
+          .map(
+            (item) => `
+            <button class="bottom-nav-btn ${financeState.activeTab === item.id ? 'active' : ''}" data-bottom-nav="${item.id}">
+              <span class="bottom-nav-icon">${item.icon}</span>
+              <span class="bottom-nav-label">${item.shortLabel}</span>
+            </button>`
+          )
+          .join('')}
+        <button class="bottom-nav-btn" id="bottomMoreBtn" aria-label="More sections">
+          <span class="bottom-nav-icon">⋯</span>
+          <span class="bottom-nav-label">More</span>
+        </button>
+      </nav>
     </div>
   `;
 
   const sidebar = activeContainer.querySelector('#finSidebar');
   const overlay = activeContainer.querySelector('#sidebarOverlay');
 
+  const openDrawer = () => {
+    sidebar.classList.add('open');
+    overlay.classList.remove('hidden');
+    document.body.classList.add('drawer-open');
+  };
+
   const closeDrawer = () => {
     sidebar.classList.remove('open');
     overlay.classList.add('hidden');
+    document.body.classList.remove('drawer-open');
   };
 
-  activeContainer.querySelector('#mobileMenuBtn')?.addEventListener('click', () => {
-    sidebar.classList.add('open');
-    overlay.classList.remove('hidden');
-  });
+  activeContainer.querySelector('#mobileMenuBtn')?.addEventListener('click', openDrawer);
+  activeContainer.querySelector('#bottomMoreBtn')?.addEventListener('click', openDrawer);
   activeContainer.querySelector('#closeSidebarBtn')?.addEventListener('click', closeDrawer);
   overlay?.addEventListener('click', closeDrawer);
 
@@ -278,13 +317,20 @@ function renderStandaloneShell() {
   activeContainer.querySelector('#mobileQuickAddBtn')?.addEventListener('click', openQuickAdd);
   activeContainer.querySelector('#sidebarLogoutBtn')?.addEventListener('click', handleLogout);
 
+  const navigateTo = (tabId) => {
+    financeState.activeTab = tabId;
+    window.history.replaceState(null, '', `#${tabId}`);
+    closeDrawer();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    renderActiveTab();
+  };
+
   activeContainer.querySelectorAll('[data-fin-nav]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      financeState.activeTab = btn.dataset.finNav;
-      window.history.replaceState(null, '', `#${financeState.activeTab}`);
-      closeDrawer();
-      renderActiveTab();
-    });
+    btn.addEventListener('click', () => navigateTo(btn.dataset.finNav));
+  });
+
+  activeContainer.querySelectorAll('[data-bottom-nav]').forEach((btn) => {
+    btn.addEventListener('click', () => navigateTo(btn.dataset.bottomNav));
   });
 
   renderActiveTab();
