@@ -209,7 +209,7 @@ export async function renderAnalyticsTab(container, ctx) {
           responsive: true,
           maintainAspectRatio: false,
           cutout: '62%',
-          plugins: { legend: { position: 'right', labels: { color: '#cbd5e1', boxWidth: 11, font: { size: 11 } } } },
+          plugins: { legend: { position: window.innerWidth < 768 ? 'bottom' : 'right', labels: { color: '#cbd5e1', boxWidth: 11, padding: 10, font: { size: 11 } } } },
         },
       })
     );
