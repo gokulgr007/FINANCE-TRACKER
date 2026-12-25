@@ -490,3 +490,273 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+
+/* === Finance Responsive Components & Mobile Table Cards === */
+.month-picker-input {
+  width: auto;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.cat-budget-input {
+  width: 150px;
+  flex-shrink: 0;
+}
+
+.tx-search-mobile-wrap {
+  margin-bottom: 12px;
+}
+
+.date-range-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.date-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.date-field .input {
+  width: auto;
+}
+
+.filter-actions-group {
+  display: flex;
+  gap: 8px;
+}
+
+.cell-actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  /* Compact 2-Column Mobile KPI Grid (banking-app density) */
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-card {
+    padding: 13px 14px;
+    gap: 4px;
+  }
+
+  .kpi-label {
+    font-size: 11px;
+  }
+
+  .kpi-value {
+    font-size: 17px;
+    word-break: break-word;
+  }
+
+  .kpi-sub {
+    font-size: 10.5px;
+  }
+
+  /* Period Bar & Month Switcher */
+  .period-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .month-nav {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    padding: 6px;
+  }
+
+  .month-label {
+    flex: 1;
+    min-width: 100px;
+  }
+
+  .month-picker-input {
+    width: 100%;
+    margin-top: 6px;
+    font-size: 15px;
+  }
+
+  .segmented-control {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .segmented-btn {
+    padding: 8px 6px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+
+  /* Collapsible Mobile Transaction Filters */
+  .tx-filters-panel {
+    display: none;
+    padding: 12px;
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+  }
+
+  .tx-filters-panel.expanded {
+    display: block;
+  }
+
+  .desktop-search-input {
+    display: none;
+  }
+
+  .filter-bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .filter-bar-row2 {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 0;
+  }
+
+  .date-range-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .date-field {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+
+  .date-field .input {
+    width: 100%;
+  }
+
+  .filter-actions-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-actions-group .btn {
+    width: 100%;
+  }
+
+  /* Responsive Table -> Clean Mobile Cards (No Horizontal Scroll!) */
+  .table-wrap {
+    overflow-x: visible;
+  }
+
+  .data-table.responsive-table thead {
+    display: none;
+  }
+
+  .data-table.responsive-table,
+  .data-table.responsive-table tbody,
+  .data-table.responsive-table tr,
+  .data-table.responsive-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .data-table.responsive-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .data-table.responsive-table tr {
+    background: var(--bg-surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+  }
+
+  .data-table.responsive-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(35, 42, 59, 0.65);
+    text-align: right;
+  }
+
+  .data-table.responsive-table td:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+
+  .data-table.responsive-table td::before {
+    content: attr(data-label);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    text-align: left;
+    flex-shrink: 0;
+  }
+
+  .data-table.responsive-table td.cell-primary {
+    align-items: flex-start;
+  }
+
+  .data-table.responsive-table td.cell-primary > div {
+    text-align: right;
+  }
+
+  .data-table.responsive-table td.cell-actions {
+    justify-content: flex-end;
+    gap: 8px;
+    padding-top: 10px;
+  }
+
+  .data-table.responsive-table td.cell-actions::before {
+    display: none;
+  }
+
+  .data-table.responsive-table td.cell-actions .btn {
+    flex: 1;
+  }
+
+  /* Charts & Cards on Mobile */
+  .chart-card {
+    padding: 14px;
+  }
+
+  .chart-canvas-wrap {
+    height: 240px;
+  }
+
+  .cat-budget-input {
+    width: 118px;
+  }
+
+  .pagination-bar {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+}
+
+/* Ultra-narrow screens (< 360px) */
+@media (max-width: 360px) {
+  .kpi-grid,
+  .filter-bar,
+  .date-range-group {
+    grid-template-columns: 1fr;
+  }
+}
