@@ -18,7 +18,7 @@ export async function renderBudgetsTab(container, ctx) {
         <form id="budgetEditForm">
           <div class="form-group">
             <label class="form-label" for="overallLimitInput">Overall Monthly Spending Budget</label>
-            <input class="input" type="number" min="0" step="0.01" id="overallLimitInput" value="${budget.overallLimit || ''}" placeholder="e.g., 45000" required />
+            <input class="input" type="number" inputmode="decimal" min="0" step="0.01" id="overallLimitInput" value="${budget.overallLimit || ''}" placeholder="e.g., 45000" required />
           </div>
           <div style="margin:14px 0 8px;font-size:12px;font-weight:600;color:var(--text-secondary);">Category-Specific Monthly Limits (leave blank or 0 to skip)</div>
           <div style="max-height:300px;overflow-y:auto;padding-right:4px;">
@@ -27,7 +27,7 @@ export async function renderBudgetsTab(container, ctx) {
                 (cat) => `
                 <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
                   <label style="font-size:13px;flex:1;">${escapeHtml(cat.icon || '🏷️')} ${escapeHtml(cat.name)}</label>
-                  <input class="input" type="number" min="0" step="0.01" style="width:150px;"
+                  <input class="input cat-budget-input" type="number" inputmode="decimal" min="0" step="0.01"
                     data-cat-budget="${escapeHtml(cat.name)}"
                     value="${existingMap.has(cat.name) ? existingMap.get(cat.name) : ''}"
                     placeholder="0" />
