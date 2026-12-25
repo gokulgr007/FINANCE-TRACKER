@@ -22,7 +22,15 @@ function createApp() {
 
   app.set('trust proxy', 1);
 
-  // Helmet security headers (allow Chart.js CDN for integrated frontend)
+  const allowedOrigins = (
+    process.env.CORS_ORIGINS ||
+    'http://localhost:5000,http://127.0.0.1:5000,http://localhost:5173,http://localhost:3000'
+  )
+    .split(',')
+    .map((o) => o.trim().replace(/\/+$/, ''))
+    .filter(Boolean);
+
+  // Helmet security headers (allow Chart.js CDN scripts & source maps)
   app.use(
     helmet({
       contentSecurityPolicy: {
@@ -32,29 +40,28 @@ function createApp() {
           styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
           fontSrc: ["'self'", 'https://fonts.gstatic.com'],
           imgSrc: ["'self'", 'data:'],
-          connectSrc: ["'self'", ...(process.env.CORS_ORIGINS ? process.env.CORS_ORIGINS.split(',').map((s) => s.trim()) : [])],
+          connectSrc: ["'self'", 'https://cdn.jsdelivr.net', ...allowedOrigins],
         },
       },
       crossOriginEmbedderPolicy: false,
     })
   );
 
-  // Strict CORS configuration with credentials support for HTTP-only cookies
-  const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5000,http://127.0.0.1:5000,http://localhost:5173,http://localhost:3000')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
-
+  // Strict CORS on API routes only; always allow same-origin requests
   app.use(
-    cors({
-      origin(origin, callback) {
-        // Allow same-origin / server-to-server / supertest requests with no Origin header
-        if (!origin || allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        return callback(new Error('Origin not allowed by CORS policy'));
-      },
-      credentials: true,
+    '/api',
+    cors((req, callback) => {
+      const origin = req.header('Origin');
+      const host = req.get('host');
+      const isSameOrigin =
+        Boolean(host) && (origin === `http://${host}` || origin === `https://${host}`);
+
+      if (!origin || isSameOrigin || allowedOrigins.includes(origin)) {
+        return callback(null, { origin: true, credentials: true });
+      }
+      const err = new Error('Origin not allowed by CORS policy');
+      err.statusCode = 403;
+      return callback(err);
     })
   );
 
@@ -79,7 +86,7 @@ function createApp() {
   app.use('/api/finance/analytics', analyticsRoutes);
   app.use('/api/finance/export', exportRoutes);
 
-  // Serve integrated LIFEOS frontend static assets
+  // Serve standalone frontend static assets
   const frontendDir = path.resolve(__dirname, '../frontend');
   app.use(express.static(frontendDir));
 
