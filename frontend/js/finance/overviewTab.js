@@ -32,7 +32,7 @@ export async function renderOverviewTab(container, ctx) {
         <button class="icon-btn" id="prevMonthBtn" aria-label="Previous month">‹</button>
         <div class="month-label">${MONTH_NAMES[state.month - 1]} ${state.year}</div>
         <button class="icon-btn" id="nextMonthBtn" aria-label="Next month">›</button>
-        <input type="month" id="monthPicker" class="input" style="width:auto;padding:4px 8px;font-size:12px;"
+        <input type="month" id="monthPicker" class="input month-picker-input"
           value="${state.year}-${String(state.month).padStart(2, '0')}" />
       </div>
 
