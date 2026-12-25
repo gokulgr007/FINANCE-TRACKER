@@ -18,6 +18,8 @@ const txFilters = {
   limit: 15,
 };
 
+let mobileFiltersExpanded = false;
+
 export function openTransactionModal({ transaction = null, categories = [], openModal, toast, onSaved }) {
   const isEdit = Boolean(transaction);
   const today = new Date().toISOString().slice(0, 10);
@@ -44,7 +46,7 @@ export function openTransactionModal({ transaction = null, categories = [], open
           </div>
           <div class="form-group">
             <label class="form-label" for="txAmount">Amount</label>
-            <input class="input" type="number" step="0.01" min="0.01" id="txAmount" value="${transaction ? transaction.amount : ''}" placeholder="0.00" required />
+            <input class="input" type="number" inputmode="decimal" step="0.01" min="0.01" id="txAmount" value="${transaction ? transaction.amount : ''}" placeholder="0.00" required />
           </div>
         </div>
 
@@ -86,7 +88,7 @@ export function openTransactionModal({ transaction = null, categories = [], open
         </div>
 
         <div id="txModalError" class="auth-error hidden"></div>
-        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+        <div class="modal-form-actions">
           <button type="button" class="btn btn-secondary" id="txCancelBtn">Cancel</button>
           <button type="submit" class="btn btn-primary" id="txSubmitBtn">${isEdit ? 'Save Changes' : 'Add Transaction'}</button>
         </div>
@@ -161,6 +163,13 @@ export async function renderTransactionsTab(container, ctx) {
   const pag = data.pagination || { page: 1, totalPages: 1, total: 0 };
 
   const catOptions = Array.from(new Set([...state.categories.map((c) => c.name), 'Salary', 'Freelance']));
+  const activeFilterCount = [
+    txFilters.type,
+    txFilters.category,
+    txFilters.paymentMethod,
+    txFilters.startDate,
+    txFilters.endDate,
+  ].filter(Boolean).length;
 
   container.innerHTML = `
     <div class="card">
@@ -168,43 +177,58 @@ export async function renderTransactionsTab(container, ctx) {
         <div>
           <h3 class="card-title">Transactions (${pag.total})</h3>
         </div>
-        <button class="btn btn-primary btn-sm" id="txTabAddBtn">+ New Transaction</button>
-      </div>
-
-      <!-- Search & Filters -->
-      <div class="filter-bar">
-        <input class="input" id="fSearch" placeholder="Search description or notes..." value="${escapeHtml(txFilters.search)}" />
-        <select class="select" id="fType">
-          <option value="">All Types</option>
-          <option value="income" ${txFilters.type === 'income' ? 'selected' : ''}>Income</option>
-          <option value="expense" ${txFilters.type === 'expense' ? 'selected' : ''}>Expense</option>
-        </select>
-        <select class="select" id="fCategory">
-          <option value="">All Categories</option>
-          ${catOptions.map((c) => `<option value="${escapeHtml(c)}" ${txFilters.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-        </select>
-        <select class="select" id="fPayment">
-          <option value="">All Payments</option>
-          ${PAYMENT_METHODS.map((pm) => `<option value="${pm}" ${txFilters.paymentMethod === pm ? 'selected' : ''}>${pm}</option>`).join('')}
-        </select>
-        <select class="select" id="fSort">
-          <option value="newest" ${txFilters.sort === 'newest' ? 'selected' : ''}>Newest First</option>
-          <option value="oldest" ${txFilters.sort === 'oldest' ? 'selected' : ''}>Oldest First</option>
-          <option value="highest" ${txFilters.sort === 'highest' ? 'selected' : ''}>Highest Amount</option>
-          <option value="lowest" ${txFilters.sort === 'lowest' ? 'selected' : ''}>Lowest Amount</option>
-        </select>
-      </div>
-
-      <div class="filter-bar-row2">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <label class="form-label">From</label>
-          <input type="date" class="input" id="fStartDate" style="width:auto;" value="${escapeHtml(txFilters.startDate)}" />
-          <label class="form-label">To</label>
-          <input type="date" class="input" id="fEndDate" style="width:auto;" value="${escapeHtml(txFilters.endDate)}" />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn btn-secondary btn-sm mobile-only" id="toggleTxFiltersBtn">
+            Filters${activeFilterCount ? ` (${activeFilterCount})` : ''}
+          </button>
+          <button class="btn btn-primary btn-sm" id="txTabAddBtn">+ New</button>
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-secondary btn-sm" id="applyTxFilterBtn">Apply Filters</button>
-          <button class="btn btn-ghost btn-sm" id="resetTxFilterBtn">Reset</button>
+      </div>
+
+      <!-- Always-visible Search + Collapsible Advanced Filters on Mobile -->
+      <div class="tx-search-mobile-wrap mobile-only">
+        <input class="input" id="fSearchMobile" placeholder="Search description or notes..." value="${escapeHtml(txFilters.search)}" />
+      </div>
+
+      <div id="txFiltersPanel" class="tx-filters-panel ${mobileFiltersExpanded ? 'expanded' : ''}">
+        <div class="filter-bar">
+          <input class="input desktop-search-input" id="fSearch" placeholder="Search description or notes..." value="${escapeHtml(txFilters.search)}" />
+          <select class="select" id="fType">
+            <option value="">All Types</option>
+            <option value="income" ${txFilters.type === 'income' ? 'selected' : ''}>Income</option>
+            <option value="expense" ${txFilters.type === 'expense' ? 'selected' : ''}>Expense</option>
+          </select>
+          <select class="select" id="fCategory">
+            <option value="">All Categories</option>
+            ${catOptions.map((c) => `<option value="${escapeHtml(c)}" ${txFilters.category === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+          </select>
+          <select class="select" id="fPayment">
+            <option value="">All Payments</option>
+            ${PAYMENT_METHODS.map((pm) => `<option value="${pm}" ${txFilters.paymentMethod === pm ? 'selected' : ''}>${pm}</option>`).join('')}
+          </select>
+          <select class="select" id="fSort">
+            <option value="newest" ${txFilters.sort === 'newest' ? 'selected' : ''}>Newest First</option>
+            <option value="oldest" ${txFilters.sort === 'oldest' ? 'selected' : ''}>Oldest First</option>
+            <option value="highest" ${txFilters.sort === 'highest' ? 'selected' : ''}>Highest Amount</option>
+            <option value="lowest" ${txFilters.sort === 'lowest' ? 'selected' : ''}>Lowest Amount</option>
+          </select>
+        </div>
+
+        <div class="filter-bar-row2">
+          <div class="date-range-group">
+            <div class="date-field">
+              <label class="form-label" for="fStartDate">From</label>
+              <input type="date" class="input" id="fStartDate" value="${escapeHtml(txFilters.startDate)}" />
+            </div>
+            <div class="date-field">
+              <label class="form-label" for="fEndDate">To</label>
+              <input type="date" class="input" id="fEndDate" value="${escapeHtml(txFilters.endDate)}" />
+            </div>
+          </div>
+          <div class="filter-actions-group">
+            <button class="btn btn-secondary btn-sm" id="applyTxFilterBtn">Apply Filters</button>
+            <button class="btn btn-ghost btn-sm" id="resetTxFilterBtn">Reset</button>
+          </div>
         </div>
       </div>
 
@@ -213,7 +237,7 @@ export async function renderTransactionsTab(container, ctx) {
           ? `<div class="empty-state"><h4>No matching transactions</h4><p>Try adjusting your filters or add a new transaction.</p></div>`
           : `
           <div class="table-wrap">
-            <table class="data-table">
+            <table class="data-table responsive-table">
               <thead>
                 <tr>
                   <th>Date</th>
@@ -229,17 +253,17 @@ export async function renderTransactionsTab(container, ctx) {
                   .map(
                     (tx) => `
                     <tr>
-                      <td style="white-space:nowrap;">${formatDate(tx.date)}</td>
-                      <td>
+                      <td data-label="Date" style="white-space:nowrap;">${formatDate(tx.date)}</td>
+                      <td data-label="Description" class="cell-primary">
                         <div style="font-weight:500;">${escapeHtml(tx.description)}</div>
                         ${tx.notes ? `<div style="font-size:11.5px;color:var(--text-muted);">${escapeHtml(tx.notes)}</div>` : ''}
                       </td>
-                      <td><span class="badge badge-muted">${escapeHtml(tx.category)}</span></td>
-                      <td>${escapeHtml(tx.paymentMethod)}</td>
-                      <td style="font-weight:600;white-space:nowrap;" class="${tx.type === 'income' ? 'text-income' : 'text-expense'}">
+                      <td data-label="Category"><span class="badge badge-muted">${escapeHtml(tx.category)}</span></td>
+                      <td data-label="Payment">${escapeHtml(tx.paymentMethod)}</td>
+                      <td data-label="Amount" class="cell-amount ${tx.type === 'income' ? 'text-income' : 'text-expense'}" style="font-weight:600;white-space:nowrap;">
                         ${tx.type === 'income' ? '+' : '-'}${formatCurrency(tx.amount, currency)}
                       </td>
-                      <td style="text-align:right;white-space:nowrap;">
+                      <td data-label="Actions" class="cell-actions">
                         <button class="btn btn-ghost btn-sm" data-edit-tx="${tx._id}">Edit</button>
                         <button class="btn btn-danger btn-sm" data-del-tx="${tx._id}">Delete</button>
                       </td>
@@ -253,7 +277,7 @@ export async function renderTransactionsTab(container, ctx) {
           <div class="pagination-bar">
             <span>Page ${pag.page} of ${pag.totalPages} (${pag.total} total)</span>
             <div style="display:flex;gap:8px;">
-              <button class="btn btn-secondary btn-sm" id="txPrevPage" ${pag.page <= 1 ? 'disabled' : ''}>← Previous</button>
+              <button class="btn btn-secondary btn-sm" id="txPrevPage" ${pag.page <= 1 ? 'disabled' : ''}>← Prev</button>
               <button class="btn btn-secondary btn-sm" id="txNextPage" ${pag.page >= pag.totalPages ? 'disabled' : ''}>Next →</button>
             </div>
           </div>`
@@ -261,8 +285,12 @@ export async function renderTransactionsTab(container, ctx) {
     </div>
   `;
 
+  const searchDesktop = container.querySelector('#fSearch');
+  const searchMobile = container.querySelector('#fSearchMobile');
+
   const applyFilters = () => {
-    txFilters.search = container.querySelector('#fSearch').value.trim();
+    const isMobileView = window.innerWidth <= 768;
+    txFilters.search = (isMobileView && searchMobile ? searchMobile.value : searchDesktop.value).trim();
     txFilters.type = container.querySelector('#fType').value;
     txFilters.category = container.querySelector('#fCategory').value;
     txFilters.paymentMethod = container.querySelector('#fPayment').value;
@@ -272,6 +300,11 @@ export async function renderTransactionsTab(container, ctx) {
     txFilters.page = 1;
     refreshActiveTab();
   };
+
+  container.querySelector('#toggleTxFiltersBtn')?.addEventListener('click', () => {
+    mobileFiltersExpanded = !mobileFiltersExpanded;
+    container.querySelector('#txFiltersPanel')?.classList.toggle('expanded', mobileFiltersExpanded);
+  });
 
   container.querySelector('#txTabAddBtn').addEventListener('click', () => {
     openTransactionModal({
@@ -283,7 +316,10 @@ export async function renderTransactionsTab(container, ctx) {
   });
 
   container.querySelector('#applyTxFilterBtn').addEventListener('click', applyFilters);
-  container.querySelector('#fSearch').addEventListener('keydown', (e) => {
+  searchDesktop?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') applyFilters();
+  });
+  searchMobile?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') applyFilters();
   });
   container.querySelector('#fSort').addEventListener('change', applyFilters);
