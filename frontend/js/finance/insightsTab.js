@@ -75,7 +75,7 @@ export async function renderInsightsTab(container, ctx) {
                   <h3 class="card-title">Categories with Increased Spending vs Last Month</h3>
                 </div>
                 <div class="table-wrap">
-                  <table class="data-table">
+                  <table class="data-table responsive-table">
                     <thead>
                       <tr>
                         <th>Category</th>
@@ -89,10 +89,10 @@ export async function renderInsightsTab(container, ctx) {
                         .map(
                           (c) => `
                           <tr>
-                            <td><strong>${escapeHtml(c.category)}</strong></td>
-                            <td>${formatCurrency(c.previousAmount, currency)}</td>
-                            <td>${formatCurrency(c.currentAmount, currency)}</td>
-                            <td><span class="badge badge-warning">+${c.percentIncrease}%</span></td>
+                            <td data-label="Category" class="cell-primary"><strong>${escapeHtml(c.category)}</strong></td>
+                            <td data-label="Last Month">${formatCurrency(c.previousAmount, currency)}</td>
+                            <td data-label="This Month">${formatCurrency(c.currentAmount, currency)}</td>
+                            <td data-label="Change"><span class="badge badge-warning">+${c.percentIncrease}%</span></td>
                           </tr>`
                         )
                         .join('')}
