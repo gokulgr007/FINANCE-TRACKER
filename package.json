@@ -1,0 +1,14 @@
+{
+  "name": "finvault-personal-finance",
+  "version": "1.0.0",
+  "description": "FinVault — Standalone Personal Finance Management Website (Node.js + Express + MongoDB Atlas)",
+  "scripts": {
+    "install:backend": "npm --prefix backend install",
+    "start": "npm --prefix backend start",
+    "dev": "npm --prefix backend run dev",
+    "test": "npm --prefix backend test"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
